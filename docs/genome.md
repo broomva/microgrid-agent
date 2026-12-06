@@ -17,7 +17,7 @@ GENOME = INVARIANTS + SETPOINTS + TOOLS + LOOPS + MEMORY
 
 | Component | What it is | Where it lives | Can be modified by the agent? |
 |-----------|-----------|----------------|------------------------------|
-| **Invariants** | Truths that never change | `CLAUDE.md`, `autonomic.rs` | NO — hardcoded |
+| **Invariants** | Truths that never change | `AGENTS.md`, `autonomic.rs` | NO — hardcoded |
 | **Setpoints** | Target operating state | `.control/policy.yaml`, `site.toml` | YES — within bounds |
 | **Tools** | Actions the agent can take | `kernel/src/tools/`, Praxis | NO — defined at build |
 | **Loops** | Self-monitoring and improvement cycles | hooks, cron, EGRI | YES — frequency/thresholds |
@@ -288,7 +288,7 @@ cp config/site.example.toml config/site.toml
 make test                     # All 155 tests pass
 cd kernel && cargo check      # Kernel compiles
 cat .control/policy.yaml      # Policy is valid
-cat CLAUDE.md                 # Governance is defined
+cat AGENTS.md                 # Governance is defined
 ```
 
 ### Step 4: Deploy
@@ -321,7 +321,7 @@ The node is now autonomous. It operates, monitors, evaluates, and improves itsel
 A genome is complete when these checks pass:
 
 ```
-✓ CLAUDE.md exists and defines architecture + conventions
+✓ AGENTS.md exists and links docs/agent-reference.md (architecture + conventions)
 ✓ .control/policy.yaml defines setpoints, gates, monitors, EGRI
 ✓ .claude/settings.json wires hooks for session lifecycle
 ✓ Autonomic module enforces safety invariants (I1-I5)

@@ -37,6 +37,12 @@ I5: The agent degrades gracefully.
     The system NEVER enters an uncontrolled state.
 ```
 
+**Safety constraints are NEVER overridden by ML predictions or optimizer outputs.** Device read
+failures never crash the control loop, and network failures never block the agent.
+
+Read [`docs/agent-reference.md`](docs/agent-reference.md) before changing code: module map, control
+loops, conventions, dependencies, setpoints, tests and commands. Design: `docs/architecture.md`.
+
 ---
 
 ## Boundaries

@@ -2,7 +2,7 @@
 
 > Defines the microgrid-agent as a control system: plant, controller, shields,
 > estimators, and feedback loops. This is the bridge between the governance layer
-> (CLAUDE.md/AGENTS.md) and the runtime implementation (kernel + prototype).
+> (AGENTS.md) and the runtime implementation (kernel + prototype).
 
 ---
 
