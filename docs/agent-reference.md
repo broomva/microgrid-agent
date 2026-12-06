@@ -202,12 +202,7 @@ renewable_target = 0.85   # Target renewable fraction
 
 ### Safety Gates
 
-| Gate | Trigger | Action | Override |
-|------|---------|--------|----------|
-| G1: SOC Floor | SOC < `min_soc_pct` | Shed non-priority loads in order | NEVER |
-| G2: SOC Ceiling | SOC > `max_soc_pct` | Curtail solar charging | NEVER |
-| G3: Diesel Limit | Runtime > 8h/day | Force diesel stop, shed if needed | NEVER |
-| G4: Fault Isolate | Device fault detected | Disconnect faulted device | NEVER |
+The G1 to G4 table is in [`AGENTS.md`](../AGENTS.md), which every session loads.
 
 ### Feedback Loop
 

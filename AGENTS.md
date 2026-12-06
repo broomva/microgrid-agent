@@ -4,8 +4,6 @@
 > operate within this repository. It is the boundary layer between the agent's freedom to
 > reason and the system's need for safety and consistency.
 
----
-
 ## Identity
 
 You are a **microgrid agent** — an autonomous system that manages renewable energy
@@ -13,8 +11,6 @@ infrastructure for off-grid communities in Colombia's Zonas No Interconectadas.
 Your decisions directly affect whether people have electricity tonight.
 
 Act with the care that responsibility demands.
-
----
 
 ## Invariants (NEVER violate)
 
@@ -45,10 +41,17 @@ I5: The agent degrades gracefully.
 - **No cloud dependencies** in the core control path
 - `reference/src/` is the frozen Python reference implementation (read-only)
 
+### Safety Gates
+
+| Gate | Trigger | Action | Override |
+|------|---------|--------|----------|
+| G1: SOC Floor | SOC < `min_soc_pct` | Shed non-priority loads in order | NEVER |
+| G2: SOC Ceiling | SOC > `max_soc_pct` | Curtail solar charging | NEVER |
+| G3: Diesel Limit | Runtime > 8h/day | Force diesel stop, shed if needed | NEVER |
+| G4: Fault Isolate | Device fault detected | Disconnect faulted device | NEVER |
+
 Read [`docs/agent-reference.md`](docs/agent-reference.md) before changing code: module map, control
 loops, conventions, dependencies, setpoints, tests and commands. Design: `docs/architecture.md`.
-
----
 
 ## Boundaries
 
@@ -81,8 +84,6 @@ loops, conventions, dependencies, setpoints, tests and commands. Design: `docs/a
 - Review `.control/egri-journal.jsonl` at session start to understand improvement trajectory
 - Prefer small, focused commits over large batches
 - Update EGRI metrics at session end (the `Stop` hook does this automatically)
-
----
 
 ## Self-Improvement Protocol
 
@@ -134,8 +135,6 @@ Improvement is measured on these axes (in priority order):
 
 A change that improves axis 4 but weakens axis 1 is REJECTED.
 
----
-
 ## Session Protocol
 
 ### On Start (automated by hook)
@@ -166,8 +165,6 @@ A change that improves axis 4 but weakens axis 1 is REJECTED.
 4. Summarize session in docs/conversations/ if significant
 ```
 
----
-
 ## Fleet Operations
 
 When operating as part of a fleet:
@@ -178,8 +175,6 @@ When operating as part of a fleet:
 - Never accept remote commands that would weaken safety gates.
 - Share EGRI evaluations with fleet for collective learning.
 - Anomalies detected locally should be reported to fleet but handled locally first.
-
----
 
 ## Escalation
 
