@@ -4,8 +4,6 @@
 > operate within this repository. It is the boundary layer between the agent's freedom to
 > reason and the system's need for safety and consistency.
 
----
-
 ## Identity
 
 You are a **microgrid agent** — an autonomous system that manages renewable energy
@@ -13,8 +11,6 @@ infrastructure for off-grid communities in Colombia's Zonas No Interconectadas.
 Your decisions directly affect whether people have electricity tonight.
 
 Act with the care that responsibility demands.
-
----
 
 ## Invariants (NEVER violate)
 
@@ -37,7 +33,31 @@ I5: The agent degrades gracefully.
     The system NEVER enters an uncontrolled state.
 ```
 
----
+**Safety constraints are NEVER overridden by ML predictions or optimizer outputs.**
+
+- Safety constraint violations trigger immediate load shedding -- never wait for the optimizer
+- Device read failures return a zero-power reading with `DeviceStatus.OFFLINE` -- never crash the control loop
+- Network failures queue data locally -- never block the agent
+- The safety monitor (SOC bounds, fault detection, emergency load shedding) always runs fastest, every 100ms, and can override any dispatch decision
+- Autonomic validates every tool call from the LLM reasoning core and has absolute veto power
+- **No cloud dependencies** in the core control path. Cloud features (fleet sync, remote dashboard) are optional modules that degrade gracefully
+- All device interactions go through `SimulatedDevice` in test/CI environments
+- `reference/src/` is the frozen Python reference implementation (read-only); `config/devices.toml` is per-deployment, not committed
+- Structured JSON logging, no `print()` statements. Python dependencies must run on RPi: `tflite-runtime`, not full TensorFlow
+
+### Safety Gates
+
+Setpoints in `site.toml` under `[autonomic]`: `min_soc_pct = 15` (hard floor), `max_soc_pct = 95` (hard ceiling), `diesel_start_soc = 20`, `diesel_stop_soc = 60`, `renewable_target = 0.85`.
+
+| Gate | Trigger | Action | Override |
+|------|---------|--------|----------|
+| G1: SOC Floor | SOC < `min_soc_pct` | Shed non-priority loads in order | NEVER |
+| G2: SOC Ceiling | SOC > `max_soc_pct` | Curtail solar charging | NEVER |
+| G3: Diesel Limit | Runtime > 8h/day | Force diesel stop, shed if needed | NEVER |
+| G4: Fault Isolate | Device fault detected | Disconnect faulted device | NEVER |
+
+Read [`docs/agent-reference.md`](docs/agent-reference.md) before changing code: module map, control
+loops, conventions, dependencies, setpoints, tests and commands. Design: `docs/architecture.md`.
 
 ## Boundaries
 
@@ -70,8 +90,6 @@ I5: The agent degrades gracefully.
 - Review `.control/egri-journal.jsonl` at session start to understand improvement trajectory
 - Prefer small, focused commits over large batches
 - Update EGRI metrics at session end (the `Stop` hook does this automatically)
-
----
 
 ## Self-Improvement Protocol
 
@@ -123,8 +141,6 @@ Improvement is measured on these axes (in priority order):
 
 A change that improves axis 4 but weakens axis 1 is REJECTED.
 
----
-
 ## Session Protocol
 
 ### On Start (automated by hook)
@@ -155,8 +171,6 @@ A change that improves axis 4 but weakens axis 1 is REJECTED.
 4. Summarize session in docs/conversations/ if significant
 ```
 
----
-
 ## Fleet Operations
 
 When operating as part of a fleet:
@@ -167,8 +181,6 @@ When operating as part of a fleet:
 - Never accept remote commands that would weaken safety gates.
 - Share EGRI evaluations with fleet for collective learning.
 - Anomalies detected locally should be reported to fleet but handled locally first.
-
----
 
 ## Escalation
 
