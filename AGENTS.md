@@ -38,8 +38,12 @@ I5: The agent degrades gracefully.
 - Safety constraint violations trigger immediate load shedding -- never wait for the optimizer
 - Device read failures return a zero-power reading with `DeviceStatus.OFFLINE` -- never crash the control loop
 - Network failures queue data locally -- never block the agent
-- **No cloud dependencies** in the core control path
-- `reference/src/` is the frozen Python reference implementation (read-only)
+- The safety monitor always runs fastest and can override any dispatch decision
+- Autonomic validates every tool call from the LLM reasoning core and has absolute veto power
+- **No cloud dependencies** in the core control path. Cloud features (fleet sync, remote dashboard) are optional modules that degrade gracefully
+- All device interactions go through `SimulatedDevice` in test/CI environments
+- `reference/src/` is the frozen Python reference implementation (read-only); `config/devices.toml` is per-deployment, not committed
+- Structured JSON logging, no `print()` statements. Python dependencies must run on RPi: `tflite-runtime`, not full TensorFlow
 
 ### Safety Gates
 
