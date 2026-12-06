@@ -37,8 +37,13 @@ I5: The agent degrades gracefully.
     The system NEVER enters an uncontrolled state.
 ```
 
-**Safety constraints are NEVER overridden by ML predictions or optimizer outputs.** Device read
-failures never crash the control loop, and network failures never block the agent.
+**Safety constraints are NEVER overridden by ML predictions or optimizer outputs.**
+
+- Safety constraint violations trigger immediate load shedding -- never wait for the optimizer
+- Device read failures return a zero-power reading with `DeviceStatus.OFFLINE` -- never crash the control loop
+- Network failures queue data locally -- never block the agent
+- **No cloud dependencies** in the core control path
+- `reference/src/` is the frozen Python reference implementation (read-only)
 
 Read [`docs/agent-reference.md`](docs/agent-reference.md) before changing code: module map, control
 loops, conventions, dependencies, setpoints, tests and commands. Design: `docs/architecture.md`.
