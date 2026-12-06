@@ -38,7 +38,7 @@ I5: The agent degrades gracefully.
 - Safety constraint violations trigger immediate load shedding -- never wait for the optimizer
 - Device read failures return a zero-power reading with `DeviceStatus.OFFLINE` -- never crash the control loop
 - Network failures queue data locally -- never block the agent
-- The safety monitor always runs fastest and can override any dispatch decision
+- The safety monitor (SOC bounds, fault detection, emergency load shedding) always runs fastest, every 100ms, and can override any dispatch decision
 - Autonomic validates every tool call from the LLM reasoning core and has absolute veto power
 - **No cloud dependencies** in the core control path. Cloud features (fleet sync, remote dashboard) are optional modules that degrade gracefully
 - All device interactions go through `SimulatedDevice` in test/CI environments
@@ -46,6 +46,8 @@ I5: The agent degrades gracefully.
 - Structured JSON logging, no `print()` statements. Python dependencies must run on RPi: `tflite-runtime`, not full TensorFlow
 
 ### Safety Gates
+
+Setpoints in `site.toml` under `[autonomic]`: `min_soc_pct = 15` (hard floor), `max_soc_pct = 95` (hard ceiling), `diesel_start_soc = 20`, `diesel_stop_soc = 60`, `renewable_target = 0.85`.
 
 | Gate | Trigger | Action | Override |
 |------|---------|--------|----------|
